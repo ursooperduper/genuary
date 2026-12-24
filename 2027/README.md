@@ -1,0 +1,70 @@
+# Genuary 2027
+
+Sketches for [Genuary](https://genuary.art/), 31 days of creative code from January 1 to 31. They are written in [p5.js](https://p5js.org/).
+
+There is nothing to install or build. Open `index.html` in a browser to see the whole month. Commands and paths below start from this `2027` folder.
+
+## Start a new day
+
+1. Copy the template to a folder named with the two-digit day:
+
+   ```sh
+   cp -r days/template days/01
+   ```
+
+2. Open `days/01/index.html` in a browser.
+3. Edit `days/01/sketch.js` and refresh to see the change.
+
+The page gets its day and theme from the folder name, so there is nothing else to fill in.
+
+## Keys
+
+| Key | What it does |
+| --- | --- |
+| `S` | Saves a full-size PNG, such as `genuary-2027-day-01-seed-4821.png` |
+| `P` | Saves a small `preview.png` for the index page |
+| `R` | Reloads the sketch with a new seed |
+
+If a sketch uses one of these keys itself, both actions will run. Change the shortcuts at the bottom of `lib/kit.js`.
+
+## Seeds
+
+`random()` and `noise()` are seeded before `setup()` runs. The seed is in the address bar and in the name of every PNG you save. To get a picture back, open the sketch with the same seed:
+
+```
+days/01/index.html?seed=4821
+```
+
+`Math.random()` is not seeded, so use p5's `random()` instead. A sketch can read the seed as `SEED`.
+
+Sketches that depend on the clock, the mouse or the frame they were saved on will still vary.
+
+## Add a finished day to the index
+
+1. Press `P` in the sketch and move the downloaded `preview.png` into that day's folder.
+2. Add the day number to the list in `sketches.js`.
+
+## Themes
+
+The themes are in `lib/themes.js`, copied from [genuary.art/themes](https://genuary.art/themes) on December 24, 2026. Following them is optional.
+
+## Loading images and data
+
+This folder includes p5.js 2.4.0 in `lib/`. Version 2 has no `preload()`. Make `setup` async and wait for the file:
+
+```js
+let photo;
+
+async function setup() {
+  photo = await loadImage("photo.jpg");
+  createCanvas(1080, 1080);
+}
+```
+
+Browsers block this when a page is opened straight from disk. Run a local server from the `2027` folder and open <http://localhost:8000>:
+
+```sh
+python3 -m http.server
+```
+
+The browser console may show failed requests for `en-US.json`. That is p5 looking for a translation of its error messages, and it does not affect the sketch.
