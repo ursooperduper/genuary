@@ -21,15 +21,27 @@ The page gets its day and theme from the folder name, so there is nothing else t
 
 | Key | What it does |
 | --- | --- |
-| `S` | Saves a full-size PNG, such as `genuary-2027-day-01-seed-4821.png` |
-| `P` | Saves a small `preview.png` for the index page |
+| `S` | Saves an SVG, such as `genuary-2027-day-01-seed-4821.svg` |
+| `P` | Saves a full-size PNG with the same name |
+| `I` | Saves a small `preview.png` for the index page |
 | `R` | Reloads the sketch with a new seed |
 
 If a sketch uses one of these keys itself, both actions will run. Change the shortcuts at the bottom of `lib/kit.js`.
 
+## What goes in an SVG
+
+`S` runs `draw()` once more and records the shapes and images it draws. That works for any 2D sketch that draws a whole frame in `draw()`, still or animated. For everything else, use the PNG:
+
+- Text from `text()`, and effects such as `filter()`, `blendMode()`, `clip()` and direct pixel edits, are left out.
+- Anything drawn in `setup()`, or left on the canvas by earlier frames, is left out.
+- If `draw()` changes your own variables, the SVG shows the step after the one on screen, and the animation moves on by that step.
+- `WEBGL` sketches can't be saved as SVG.
+
+SVG export is new in p5.js and still marked experimental there.
+
 ## Seeds
 
-`random()` and `noise()` are seeded before `setup()` runs. The seed is in the address bar and in the name of every PNG you save. To get a picture back, open the sketch with the same seed:
+`random()` and `noise()` are seeded before `setup()` runs. The seed is in the address bar and in the name of every SVG and PNG you save. To get a picture back, open the sketch with the same seed:
 
 ```
 days/01/index.html?seed=4821
@@ -41,7 +53,7 @@ Sketches that depend on the clock, the mouse or the frame they were saved on wil
 
 ## Add a finished day to the index
 
-1. Press `P` in the sketch and move the downloaded `preview.png` into that day's folder.
+1. Press `I` in the sketch and move the downloaded `preview.png` into that day's folder.
 2. Add the day number to the list in `sketches.js`.
 
 ## Themes

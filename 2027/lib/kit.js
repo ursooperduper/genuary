@@ -1,8 +1,9 @@
 // Shared by every sketch. It seeds p5's randomness, adds the keyboard
 // shortcuts and writes the caption under the canvas.
 //
-//   S  save a full-size PNG, with the day and seed in its name
-//   P  save a small preview.png for the index page
+//   S  save an SVG, with the day and seed in its name
+//   P  save a full-size PNG, named the same way
+//   I  save a small preview.png for the index page
 //   R  reload with a new seed
 //
 // The seed lives in the address bar (?seed=123), so a link or a saved file
@@ -21,7 +22,11 @@ function readSeed() {
   const folder = location.pathname.match(/\/days\/([^/]+)\//)?.[1] ?? "sketch";
   const theme = THEMES.find((t) => String(t.day).padStart(2, "0") === folder);
   const name = theme ? `Day ${theme.day}` : folder;
+  const prefix = theme ? `day-${folder}` : folder;
+  const fileName = `genuary-2027-${prefix}-seed-${SEED}`;
+  const status = document.createElement("p");
   let sketch;
+  let randomState; // where random() was when the current frame began
 
   try {
     history.replaceState(null, "", `?seed=${SEED}`);
@@ -37,11 +42,58 @@ function readSeed() {
       this.randomSeed(SEED);
       this.noiseSeed(SEED);
     };
+    lifecycles.predraw = function () {
+      randomState = this._lcg_random_state;
+    };
   });
 
-  function saveFull() {
-    const prefix = theme ? `day-${folder}` : folder;
-    sketch.saveCanvas(`genuary-2027-${prefix}-seed-${SEED}`, "png");
+  function download(url, name) {
+    const link = document.createElement("a");
+    link.download = name;
+    link.href = url;
+    link.click();
+  }
+
+  // p5 builds an SVG by recording drawing commands. Run draw() once more, off
+  // the canvas and with the same random numbers, to record the current frame.
+  async function saveSvg() {
+    if (!(sketch.drawingContext instanceof CanvasRenderingContext2D)) {
+      status.textContent = "SVG needs a 2D canvas. Press P for a PNG.";
+      return;
+    }
+    if (typeof window.draw !== "function") {
+      status.textContent = "SVG needs a draw() function. Press P for a PNG.";
+      return;
+    }
+
+    // p5 doesn't record text, so say when some is missing.
+    const renderer = sketch._renderer;
+    const drawText = renderer.text;
+    let hasText = false;
+    renderer.text = () => {
+      hasText = true;
+    };
+
+    const recording = sketch.createShape();
+    sketch.randomSeed(SEED);
+    sketch._lcg_random_state = randomState;
+    recording.begin();
+    try {
+      await window.draw();
+    } finally {
+      recording.end();
+      renderer.text = drawText;
+    }
+
+    const svg = new Blob([sketch.getSVG(recording)], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(svg);
+    download(url, `${fileName}.svg`);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = hasText ? "Saved, but SVGs leave out text()." : "";
+  }
+
+  function savePng() {
+    sketch.saveCanvas(fileName, "png");
   }
 
   function savePreview() {
@@ -54,17 +106,14 @@ function readSeed() {
     context.imageSmoothingQuality = "high";
     context.drawImage(source, 0, 0, small.width, small.height);
 
-    const link = document.createElement("a");
-    link.download = "preview.png";
-    link.href = small.toDataURL("image/png");
-    link.click();
+    download(small.toDataURL("image/png"), "preview.png");
   }
 
   function reroll() {
     location.search = `?seed=${Math.floor(Math.random() * 1000000)}`;
   }
 
-  const shortcuts = { s: saveFull, p: savePreview, r: reroll };
+  const shortcuts = { s: saveSvg, p: savePng, i: savePreview, r: reroll };
 
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
@@ -85,9 +134,11 @@ function readSeed() {
     if (theme) about.append(` / ${theme.title} ${theme.detail ?? ""}`);
 
     const keys = document.createElement("p");
-    keys.textContent = `Seed ${SEED} / S save / P preview / R new seed`;
+    keys.textContent = `Seed ${SEED} / S SVG / P PNG / I preview / R new seed`;
 
-    caption.append(about, keys);
+    status.setAttribute("role", "status");
+
+    caption.append(about, status, keys);
     document.body.append(caption);
   });
 })();
