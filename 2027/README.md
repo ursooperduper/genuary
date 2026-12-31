@@ -6,22 +6,32 @@ There is nothing to install or build. Open `index.html` in a browser to see the 
 
 ## Start a new day
 
-1. Copy the template to a folder named with the two-digit day:
+1. Copy the template to a folder named with the two-digit day. This gives you the day's first sketch, `days/01/01`:
 
    ```sh
    cp -r days/template days/01
    ```
 
-2. Open `days/01/index.html` in a browser.
-3. Edit `days/01/sketch.js` and refresh to see the change.
+2. Open `days/01/01/index.html` in a browser.
+3. Edit `days/01/01/sketch.js` and refresh to see the change.
 
-The page gets its day and theme from the folder name, so there is nothing else to fill in.
+The page gets its day, sketch number and theme from the folder names, so there is nothing else to fill in.
+
+## Add another sketch to the same day
+
+Copy the template's `01` folder to the next number:
+
+```sh
+cp -r days/template/01 days/01/02
+```
+
+To start from a sketch you already have, copy that instead, such as `cp -r days/01/01 days/01/02`.
 
 ## Keys
 
 | Key | What it does |
 | --- | --- |
-| `S` | Saves an SVG, such as `genuary-2027-day-01-seed-4821.svg` |
+| `S` | Saves an SVG, such as `genuary-2027-day-01-sketch-01-seed-4821.svg` |
 | `P` | Saves a full-size PNG with the same name |
 | `I` | Saves a small `preview.png` for the index page |
 | `R` | Reloads the sketch with a new seed |
@@ -50,17 +60,25 @@ To use another size, change `createCanvas()` in the sketch. Saved files are alwa
 `random()` and `noise()` are seeded before `setup()` runs. The seed is in the address bar and in the name of every SVG and PNG you save. To get a picture back, open the sketch with the same seed:
 
 ```
-days/01/index.html?seed=4821
+days/01/01/index.html?seed=4821
 ```
 
 `Math.random()` is not seeded, so use p5's `random()` instead. A sketch can read the seed as `SEED`.
 
 Sketches that depend on the clock, the mouse or the frame they were saved on will still vary.
 
-## Add a finished day to the index
+## Show a day on the index
 
-1. Press `I` in the sketch and move the downloaded `preview.png` into that day's folder.
-2. Add the day number to the list in `sketches.js`.
+1. Pick the sketch you want to share. Press `I` in it and move the downloaded `preview.png` into that sketch's folder.
+2. Add the day to `sketches.js`, with your pick first. This shows sketch 2 for day 1, with links to sketches 1 and 3:
+
+   ```js
+   const SKETCHES = {
+     1: [2, 1, 3],
+   };
+   ```
+
+Leave out any sketch you don't want on the page.
 
 ## Themes
 
