@@ -39,6 +39,12 @@ If a sketch uses one of these keys itself, both actions will run. Change the sho
 
 SVG export is new in p5.js and still marked experimental there.
 
+## Size
+
+Sketches are 540 x 675, half the size of a 4:5 Instagram post, so they fit on a web page. SVGs and PNGs are saved at twice that, 1080 x 1350, ready to post.
+
+To use another size, change `createCanvas()` in the sketch. Saved files are always double the canvas, as long as the sketch keeps `pixelDensity(2)`.
+
 ## Seeds
 
 `random()` and `noise()` are seeded before `setup()` runs. The seed is in the address bar and in the name of every SVG and PNG you save. To get a picture back, open the sketch with the same seed:
@@ -69,7 +75,8 @@ let photo;
 
 async function setup() {
   photo = await loadImage("photo.jpg");
-  createCanvas(1080, 1080);
+  createCanvas(540, 675);
+  pixelDensity(2);
 }
 ```
 

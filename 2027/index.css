@@ -64,7 +64,7 @@ header p {
 .day img {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   margin-bottom: 8px;
 }
