@@ -1,12 +1,13 @@
-// Lays the month out as a calendar. Days listed in sketches.js become links
-// and show their preview.png, if there is one.
+// Lays the month out as a calendar. Days listed in sketches.js link to the
+// first sketch in their list and show its preview.png, if there is one.
 const list = document.getElementById("days");
 const now = new Date();
+const pad = (number) => String(number).padStart(2, "0");
 
 for (const theme of THEMES) {
-  const folder = String(theme.day).padStart(2, "0");
   const date = new Date(2027, 0, theme.day);
-  const done = SKETCHES.includes(theme.day);
+  const [pick, ...others] = SKETCHES[theme.day] ?? [];
+  const folder = (sketch) => `days/${pad(theme.day)}/${pad(sketch)}`;
 
   const item = document.createElement("li");
   if (theme.day === 1) item.style.setProperty("--weekday", date.getDay() + 1);
@@ -14,13 +15,13 @@ for (const theme of THEMES) {
     item.setAttribute("aria-current", "date");
   }
 
-  const cell = document.createElement(done ? "a" : "div");
+  const cell = document.createElement(pick ? "a" : "div");
   cell.className = "day";
-  if (done) {
-    cell.href = `days/${folder}/index.html`;
+  if (pick) {
+    cell.href = `${folder(pick)}/index.html`;
 
     const preview = document.createElement("img");
-    preview.src = `days/${folder}/preview.png`;
+    preview.src = `${folder(pick)}/preview.png`;
     preview.alt = "";
     preview.onerror = () => preview.remove();
     cell.append(preview);
@@ -47,5 +48,19 @@ for (const theme of THEMES) {
 
   cell.append(label);
   item.append(cell);
+
+  if (others.length > 0) {
+    const more = document.createElement("p");
+    more.className = "more";
+    more.append("Also");
+    for (const sketch of others) {
+      const link = document.createElement("a");
+      link.href = `${folder(sketch)}/index.html`;
+      link.textContent = sketch;
+      link.setAttribute("aria-label", `Day ${theme.day}, sketch ${sketch}`);
+      more.append(" ", link);
+    }
+    item.append(more);
+  }
   list.append(item);
 }

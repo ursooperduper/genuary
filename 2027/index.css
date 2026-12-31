@@ -55,7 +55,6 @@ header p {
 
 .day {
   display: block;
-  height: 100%;
   padding-top: 8px;
   border-top: 1px solid var(--rule);
   text-decoration: none;
@@ -92,6 +91,16 @@ header p {
   margin-top: 2px;
   color: var(--quiet);
   font-size: 13px;
+}
+
+.more {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.more a {
+  display: inline-block;
+  padding: 4px 6px;
 }
 
 a.day {

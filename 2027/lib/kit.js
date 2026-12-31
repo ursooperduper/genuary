@@ -20,10 +20,12 @@ function readSeed() {
 (() => {
   const PREVIEW_SIZE = 600;
   const SVG_SCALE = 2; // SVGs open at twice the canvas size, like the PNGs
-  const folder = location.pathname.match(/\/days\/([^/]+)\//)?.[1] ?? "sketch";
+  // Each sketch lives in days/<day>/<sketch>/, such as days/01/02/.
+  const [, folder = "sketch", number = "01"] =
+    location.pathname.match(/\/days\/([^/]+)\/([^/]+)\//) ?? [];
   const theme = THEMES.find((t) => String(t.day).padStart(2, "0") === folder);
-  const name = theme ? `Day ${theme.day}` : folder;
-  const prefix = theme ? `day-${folder}` : folder;
+  const name = theme ? `Day ${theme.day}, sketch ${Number(number)}` : folder;
+  const prefix = theme ? `day-${folder}-sketch-${number}` : folder;
   const fileName = `genuary-2027-${prefix}-seed-${SEED}`;
   const status = document.createElement("p");
   let sketch;
@@ -141,7 +143,7 @@ function readSeed() {
     const caption = document.createElement("footer");
     const about = document.createElement("p");
     const back = document.createElement("a");
-    back.href = "../../index.html";
+    back.href = "../../../index.html";
     back.textContent = "All days";
     about.append(back, ` / ${name}`);
     if (theme) about.append(` / ${theme.title} ${theme.detail ?? ""}`);
