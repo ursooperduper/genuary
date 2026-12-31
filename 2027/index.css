@@ -1,0 +1,134 @@
+:root {
+  --paper: #e9e9e7;
+  --ink: #1b1b1b;
+  --quiet: #62625f;
+  --rule: #bdbdb8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1500px;
+  padding: clamp(16px, 3vw, 40px);
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.35 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-bottom: clamp(24px, 4vw, 48px);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(36px, 6vw, 80px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+header p {
+  margin: 0;
+  max-width: 40ch;
+}
+
+#days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+}
+
+.day {
+  display: block;
+  height: 100%;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.day img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin-bottom: 8px;
+}
+
+.label,
+.number,
+.title,
+.detail {
+  display: block;
+  overflow-wrap: break-word;
+}
+
+.number {
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  margin-top: 4px;
+}
+
+.detail {
+  margin-top: 2px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+a.day {
+  border-top-color: var(--ink);
+}
+
+a.day .title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a.day:hover .title {
+  text-decoration-thickness: 2px;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+[aria-current="date"] .day {
+  border-top: 4px solid var(--ink);
+  padding-top: 5px;
+}
+
+/* Wide enough for a real calendar: Sunday to Saturday. */
+@media (min-width: 900px) {
+  #days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+
+  #days li {
+    min-height: 132px;
+  }
+
+  #days li:first-child {
+    grid-column-start: var(--weekday);
+  }
+}

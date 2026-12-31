@@ -1,0 +1,144 @@
+// Shared by every sketch. It seeds p5's randomness, adds the keyboard
+// shortcuts and writes the caption under the canvas.
+//
+//   S  save an SVG, with the day and seed in its name
+//   P  save a full-size PNG, named the same way
+//   I  save a small preview.png for the index page
+//   R  reload with a new seed
+//
+// The seed lives in the address bar (?seed=123), so a link or a saved file
+// name is enough to get the same picture back. Sketches can read it as SEED.
+
+const SEED = readSeed();
+
+function readSeed() {
+  const fromUrl = new URLSearchParams(location.search).get("seed");
+  if (/^\d{1,9}$/.test(fromUrl ?? "")) return Number(fromUrl);
+  return Math.floor(Math.random() * 1000000);
+}
+
+(() => {
+  const PREVIEW_SIZE = 600;
+  const folder = location.pathname.match(/\/days\/([^/]+)\//)?.[1] ?? "sketch";
+  const theme = THEMES.find((t) => String(t.day).padStart(2, "0") === folder);
+  const name = theme ? `Day ${theme.day}` : folder;
+  const prefix = theme ? `day-${folder}` : folder;
+  const fileName = `genuary-2027-${prefix}-seed-${SEED}`;
+  const status = document.createElement("p");
+  let sketch;
+  let randomState; // where random() was when the current frame began
+
+  try {
+    history.replaceState(null, "", `?seed=${SEED}`);
+  } catch {
+    // Some browsers refuse this for files opened from disk. The caption
+    // still shows the seed.
+  }
+
+  // Seed random() and noise() just before each sketch's setup() runs.
+  p5.registerAddon((p5, fn, lifecycles) => {
+    lifecycles.presetup = function () {
+      sketch = this;
+      this.randomSeed(SEED);
+      this.noiseSeed(SEED);
+    };
+    lifecycles.predraw = function () {
+      randomState = this._lcg_random_state;
+    };
+  });
+
+  function download(url, name) {
+    const link = document.createElement("a");
+    link.download = name;
+    link.href = url;
+    link.click();
+  }
+
+  // p5 builds an SVG by recording drawing commands. Run draw() once more, off
+  // the canvas and with the same random numbers, to record the current frame.
+  async function saveSvg() {
+    if (!(sketch.drawingContext instanceof CanvasRenderingContext2D)) {
+      status.textContent = "SVG needs a 2D canvas. Press P for a PNG.";
+      return;
+    }
+    if (typeof window.draw !== "function") {
+      status.textContent = "SVG needs a draw() function. Press P for a PNG.";
+      return;
+    }
+
+    // p5 doesn't record text, so say when some is missing.
+    const renderer = sketch._renderer;
+    const drawText = renderer.text;
+    let hasText = false;
+    renderer.text = () => {
+      hasText = true;
+    };
+
+    const recording = sketch.createShape();
+    sketch.randomSeed(SEED);
+    sketch._lcg_random_state = randomState;
+    recording.begin();
+    try {
+      await window.draw();
+    } finally {
+      recording.end();
+      renderer.text = drawText;
+    }
+
+    const svg = new Blob([sketch.getSVG(recording)], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(svg);
+    download(url, `${fileName}.svg`);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = hasText ? "Saved, but SVGs leave out text()." : "";
+  }
+
+  function savePng() {
+    sketch.saveCanvas(fileName, "png");
+  }
+
+  function savePreview() {
+    const source = sketch.canvas;
+    const scale = PREVIEW_SIZE / Math.min(source.width, source.height);
+    const small = document.createElement("canvas");
+    small.width = Math.round(source.width * scale);
+    small.height = Math.round(source.height * scale);
+    const context = small.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    context.drawImage(source, 0, 0, small.width, small.height);
+
+    download(small.toDataURL("image/png"), "preview.png");
+  }
+
+  function reroll() {
+    location.search = `?seed=${Math.floor(Math.random() * 1000000)}`;
+  }
+
+  const shortcuts = { s: saveSvg, p: savePng, i: savePreview, r: reroll };
+
+  window.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+    if (event.target.closest?.("input, textarea, select")) return;
+    if (!sketch?.canvas) return;
+    shortcuts[event.key.toLowerCase()]?.();
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    document.title = theme ? `${name}: ${theme.title}` : name;
+
+    const caption = document.createElement("footer");
+    const about = document.createElement("p");
+    const back = document.createElement("a");
+    back.href = "../../index.html";
+    back.textContent = "All days";
+    about.append(back, ` / ${name}`);
+    if (theme) about.append(` / ${theme.title} ${theme.detail ?? ""}`);
+
+    const keys = document.createElement("p");
+    keys.textContent = `Seed ${SEED} / S SVG / P PNG / I preview / R new seed`;
+
+    status.setAttribute("role", "status");
+
+    caption.append(about, status, keys);
+    document.body.append(caption);
+  });
+})();
