@@ -137,6 +137,10 @@ function readSeed() {
     shortcuts[event.key.toLowerCase()]?.();
   });
 
+  // The index page shows sketches in small frames, without the caption.
+  const embedded = window !== window.top;
+  document.documentElement.classList.toggle("embedded", embedded);
+
   window.addEventListener("DOMContentLoaded", () => {
     document.title = theme ? `${name}: ${theme.title}` : name;
 
@@ -145,7 +149,15 @@ function readSeed() {
     const back = document.createElement("a");
     back.href = "../../../index.html";
     back.textContent = "All days";
-    about.append(back, ` / ${name}`);
+    about.append(back, " / ");
+    if (theme) {
+      const day = document.createElement("a");
+      day.href = `../../../index.html#day-${theme.day}`;
+      day.textContent = `Day ${theme.day}`;
+      about.append(day, `, sketch ${Number(number)}`);
+    } else {
+      about.append(name);
+    }
     if (theme) about.append(` / ${theme.title} ${theme.detail ?? ""}`);
 
     const keys = document.createElement("p");

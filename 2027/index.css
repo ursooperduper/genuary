@@ -68,10 +68,10 @@ header p {
   margin-bottom: 8px;
 }
 
-.label,
 .number,
 .title,
-.detail {
+.detail,
+.count {
   display: block;
   overflow-wrap: break-word;
 }
@@ -93,30 +93,27 @@ header p {
   font-size: 13px;
 }
 
-.more {
-  margin: 6px 0 0;
+.count {
+  margin-top: 6px;
   font-size: 13px;
 }
 
-.more a {
-  display: inline-block;
-  padding: 4px 6px;
-}
-
-a.day {
+.has-sketches {
   border-top-color: var(--ink);
 }
 
-a.day .title {
+.has-sketches .title,
+.day:hover .title {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-a.day:hover .title {
+.has-sketches:hover .title {
   text-decoration-thickness: 2px;
 }
 
-a:focus-visible {
+a:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
@@ -124,6 +121,88 @@ a:focus-visible {
 [aria-current="date"] .day {
   border-top: 4px solid var(--ink);
   padding-top: 5px;
+}
+
+/* One day, opened over the calendar */
+
+dialog {
+  width: min(1100px, 100vw - 32px);
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(27 27 27 / 60%);
+}
+
+.panel {
+  padding: clamp(16px, 3vw, 32px);
+}
+
+.panel nav {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.panel .close {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.about {
+  margin: 8px 0 24px;
+  color: var(--quiet);
+}
+
+.sketches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 24px 16px;
+}
+
+.empty {
+  margin: 0;
+}
+
+.frame {
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--paper);
+}
+
+.frame img,
+.frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  pointer-events: none; /* clicks go to the link around it */
+}
+
+.name {
+  display: block;
+  margin-top: 8px;
 }
 
 /* Wide enough for a real calendar: Sunday to Saturday. */
