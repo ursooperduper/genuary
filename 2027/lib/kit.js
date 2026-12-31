@@ -19,6 +19,7 @@ function readSeed() {
 
 (() => {
   const PREVIEW_SIZE = 600;
+  const SVG_SCALE = 2; // SVGs open at twice the canvas size, like the PNGs
   const folder = location.pathname.match(/\/days\/([^/]+)\//)?.[1] ?? "sketch";
   const theme = THEMES.find((t) => String(t.day).padStart(2, "0") === folder);
   const name = theme ? `Day ${theme.day}` : folder;
@@ -41,6 +42,10 @@ function readSeed() {
       sketch = this;
       this.randomSeed(SEED);
       this.noiseSeed(SEED);
+    };
+    lifecycles.postsetup = function () {
+      // Show the canvas at its own size, or smaller if the window is.
+      this.canvas.style.maxWidth = `min(100%, ${this.width}px)`;
     };
     lifecycles.predraw = function () {
       randomState = this._lcg_random_state;
@@ -85,8 +90,16 @@ function readSeed() {
       renderer.text = drawText;
     }
 
-    const svg = new Blob([sketch.getSVG(recording)], { type: "image/svg+xml" });
-    const url = URL.createObjectURL(svg);
+    // The viewBox keeps the sketch's own coordinates, so this only scales it.
+    const svg = new DOMParser().parseFromString(
+      sketch.getSVG(recording),
+      "image/svg+xml",
+    );
+    svg.documentElement.setAttribute("width", sketch.width * SVG_SCALE);
+    svg.documentElement.setAttribute("height", sketch.height * SVG_SCALE);
+
+    const text = new XMLSerializer().serializeToString(svg);
+    const url = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
     download(url, `${fileName}.svg`);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     status.textContent = hasText ? "Saved, but SVGs leave out text()." : "";

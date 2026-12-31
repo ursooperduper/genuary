@@ -6,7 +6,7 @@ const PALETTES = [
 ];
 
 function setup() {
-  createCanvas(1080, 1080);
+  createCanvas(540, 675);
   pixelDensity(2);
   noLoop();
 }
@@ -17,18 +17,18 @@ function draw() {
   noStroke();
 
   let previous;
-  for (let y = -40; y < height + 80; y += random(18, 90)) {
+  for (let y = -20; y < height + 40; y += random(9, 45)) {
     const color = random(palette.filter((c) => c !== previous));
-    const swing = random(40, 220);
+    const swing = random(20, 110);
     const offset = random(1000);
     previous = color;
 
     fill(color);
     beginShape();
     vertex(0, height);
-    for (let x = 0; x <= width; x += 6) {
-      const wave = (noise(offset + x * 0.003) - 0.5) * swing;
-      const tear = (noise(offset + x * 0.08) - 0.5) * 14;
+    for (let x = 0; x <= width; x += 3) {
+      const wave = (noise(offset + x * 0.006) - 0.5) * swing;
+      const tear = (noise(offset + x * 0.16) - 0.5) * 7;
       vertex(x, y + wave + tear);
     }
     vertex(width, height);

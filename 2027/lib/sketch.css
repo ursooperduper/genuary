@@ -21,18 +21,18 @@ main {
   display: contents;
 }
 
-/* p5 sets a fixed size inline. Scale the canvas down to fit the window. */
+/* p5 sets a fixed size inline. Scale the canvas down to fit the window.
+   kit.js sets the maximum width. */
 canvas {
   display: block;
   width: auto !important;
   height: auto !important;
-  max-width: 100%;
   max-height: calc(100vh - 100px);
 }
 
 footer {
   width: 100%;
-  max-width: 1080px;
+  max-width: 540px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;

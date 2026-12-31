@@ -1,6 +1,6 @@
 function setup() {
-  createCanvas(1080, 1080);
-  pixelDensity(2); // after createCanvas; saved PNGs are 2160 x 2160 on every screen
+  createCanvas(540, 675); // half an Instagram post; saved files are 1080 x 1350
+  pixelDensity(2); // after createCanvas; this is what doubles the PNG
   noLoop(); // draw once; delete this line to animate
 }
 
@@ -11,5 +11,5 @@ function draw() {
   // the same picture. Replace this circle with your sketch.
   noStroke();
   fill(30);
-  circle(random(width), random(height), random(100, 400));
+  circle(random(width), random(height), random(50, 200));
 }
