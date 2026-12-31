@@ -67,18 +67,19 @@ days/01/01/index.html?seed=4821
 
 Sketches that depend on the clock, the mouse or the frame they were saved on will still vary.
 
-## Show a day on the index
+## See your sketches on the index
 
-1. Pick the sketch you want to share. Press `I` in it and move the downloaded `preview.png` into that sketch's folder.
-2. Add the day to `sketches.js`, with your pick first. This shows sketch 2 for day 1, with links to sketches 1 and 3:
+List each day's sketches in `sketches.js`, with the one you picked to share first:
 
-   ```js
-   const SKETCHES = {
-     1: [2, 1, 3],
-   };
-   ```
+```js
+const SKETCHES = {
+  1: [2, 1, 3],
+};
+```
 
-Leave out any sketch you don't want on the page.
+Click a day on the index to see all its listed sketches, then click a sketch to open it full size. The left and right arrow keys move between days.
+
+A sketch with no preview image runs live when you open its day. To give it a still picture, press `I` in the sketch and move the downloaded `preview.png` into its folder. The calendar itself only shows still pictures, so do this at least for your pick.
 
 ## Themes
 

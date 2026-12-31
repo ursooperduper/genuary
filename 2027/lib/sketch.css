@@ -46,3 +46,15 @@ footer p {
 a {
   color: inherit;
 }
+
+.embedded body {
+  padding: 0;
+}
+
+.embedded canvas {
+  max-height: 100vh;
+}
+
+.embedded footer {
+  display: none;
+}

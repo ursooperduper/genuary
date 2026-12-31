@@ -19,6 +19,19 @@
       <ol id="days"></ol>
     </main>
 
+    <dialog id="day" aria-labelledby="day-title">
+      <div class="panel">
+        <nav>
+          <a class="previous" href="#">Previous day</a>
+          <a class="next" href="#">Next day</a>
+          <button class="close" type="button">Close</button>
+        </nav>
+        <h2 id="day-title"></h2>
+        <p class="about"></p>
+        <div class="sketches"></div>
+      </div>
+    </dialog>
+
     <script src="lib/themes.js"></script>
     <script src="sketches.js"></script>
     <script src="index.js"></script>

@@ -1,7 +1,7 @@
 // The sketches to show on the index page, by day. Put the one you picked to
-// share first. Its preview fills the day, and the others are linked below it.
+// share first. Its preview fills the day, and opening the day shows them all.
 //
-// For example, this shows sketch 2 for day 1, with links to sketches 1 and 3:
+// For example, day 1 has three sketches, and sketch 2 is the pick:
 //
 //   1: [2, 1, 3],
 const SKETCHES = {
